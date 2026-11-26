@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>日本の13歳男子の平均身長は？</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-y: auto;
+    }
+
+    input[type="range"].clean-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 9999px;
+      outline: none;
+    }
+
+    input[type="range"].clean-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: #4f46e5;
+      border: 3px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.22);
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+
+    input[type="range"].clean-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.06);
+      background: #4338ca;
+    }
+
+    input[type="range"].clean-slider::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: #4f46e5;
+      border: 3px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.22);
+      cursor: pointer;
+    }
+
+    .sample-record-box {
+      max-height: 92px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #cbd5e1 transparent;
+    }
+
+    #dotPlotSvg {
+      max-height: 215px;
+      width: 100%;
+      height: auto;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-feedback {
+      animation: fadeSlideUp 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-[#f1f5f9] text-slate-900 antialiased">
+  <div class="max-w-6xl mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3.5 lg:min-h-dvh lg:flex lg:flex-col lg:justify-between gap-3">
+    <!-- コンパクトなページヘッダー -->
+    <header class="bg-white rounded-2xl border border-slate-200 px-4 py-2 sm:px-5 shadow-2xs shrink-0">
+      <div class="flex items-center justify-between gap-3">
+        <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900">
+          日本の13歳男子の平均身長は？
+        </h1>
+        <button
+          id="resetBtn"
+          type="button"
+          class="px-3 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 font-bold text-xs border border-slate-200 transition cursor-pointer shrink-0"
+        >
+          リセット
+        </button>
+      </div>
+    </header>
+
+    <!-- メイン2カラムレイアウト -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 lg:gap-4 items-start lg:flex-1 mt-2.5 lg:mt-0">
+      <!-- 左カラム：抽出操作・統計量・ドットプロット -->
+      <section class="lg:col-span-7 space-y-3.5">
+        <!-- 抽出ボタン＆標本値・標本平均カード -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-2xs">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-slate-900">データの抽出</h2>
+              <p class="text-xs text-slate-500">
+                ボタンを押して1人分のデータを抽出します
+              </p>
+            </div>
+            <button
+              id="drawBtn"
+              type="button"
+              class="w-full sm:w-auto px-7 py-2.5 rounded-xl bg-[#4f46e5] hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-2xs transition cursor-pointer"
+            >
+              抽出
+            </button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-3 pt-3">
+            <div class="rounded-xl bg-slate-50 border border-slate-200/80 px-3 py-2 sm:py-2.5">
+              <div class="text-[11px] font-semibold text-slate-500">標本数 n</div>
+              <div id="sampleCountEl" class="mt-0.5 text-xl sm:text-2xl font-extrabold text-slate-900 tabular-nums leading-tight">
+                0
+              </div>
+              <div class="text-[10px] text-slate-400">人</div>
+            </div>
+
+            <div class="rounded-xl bg-slate-50 border border-slate-200/80 px-3 py-2 sm:py-2.5">
+              <div class="text-[11px] font-semibold text-slate-500">標本値</div>
+              <div id="latestSampleEl" class="mt-0.5 text-xl sm:text-2xl font-extrabold text-[#4f46e5] tabular-nums leading-tight">
+                —
+              </div>
+              <div class="text-[10px] text-slate-400">cm</div>
+            </div>
+
+            <div class="rounded-xl bg-indigo-50/70 border border-indigo-200/80 px-3 py-2 sm:py-2.5">
+              <div class="text-[11px] font-semibold text-indigo-700">標本平均 x̄</div>
+              <div id="sampleMeanEl" class="mt-0.5 text-xl sm:text-2xl font-extrabold text-indigo-950 tabular-nums leading-tight">
+                —
+              </div>
+              <div class="text-[10px] text-indigo-600/80">cm</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ドットプロット（重ならない積み上げ表示 + 標本平均マーカー） -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-2xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-slate-900">ドットプロット</h2>
+              <p class="text-xs text-slate-500">
+                重ならないように点を積み上げて分布を表示します
+              </p>
+            </div>
+            <div class="flex items-center gap-3.5 text-xs font-semibold text-slate-600">
+              <span class="inline-flex items-center gap-1.5">
+                <span class="inline-block w-2.5 h-2.5 rounded-full bg-[#4f46e5]"></span>
+                <span>標本</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="inline-block w-0.5 h-3.5 bg-rose-600"></span>
+                <span>標本平均 x̄</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="w-full rounded-xl bg-slate-50 border border-slate-200/80 px-2 py-1.5">
+            <svg
+              id="dotPlotSvg"
+              viewBox="0 0 720 265"
+              class="w-full h-auto block select-none"
+              role="img"
+              aria-label="抽出したデータのドットプロット"
+            ></svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右カラム：上部に標本記録枠、下にずらして母平均の予測カード -->
+      <aside class="lg:col-span-5 space-y-3.5">
+        <!-- 右上：標本記録枠（左上から順に折り返し記録、「第1回」等の表記なし） -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-2xs">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">標本記録</h2>
+            <span id="recordSummaryBadge" class="text-xs font-semibold text-slate-500 tabular-nums">
+              0 件
+            </span>
+          </div>
+
+          <div
+            id="sampleRecordList"
+            class="sample-record-box rounded-xl bg-slate-50 border border-slate-200/80 p-2.5 flex flex-wrap content-start gap-1.5 min-h-[68px]"
+          >
+            <span id="emptyRecordHint" class="text-xs sm:text-sm text-slate-400">
+              「抽出」ボタンを押すと、左上から順に記録されます。
+            </span>
+          </div>
+        </div>
+
+        <!-- 右下（標本記録の下にずらして配置）：母平均の予測カード -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-2xs space-y-3 mt-2 lg:mt-3">
+          <div>
+            <div class="flex items-baseline justify-between gap-2">
+              <h2 class="text-sm sm:text-base font-bold text-slate-900">母平均の予測</h2>
+              <span class="text-[11px] text-slate-500">
+                小数第1位まで入力
+              </span>
+            </div>
+            <div class="mt-1.5 rounded-xl bg-slate-50 border border-slate-200/80 px-3 py-1.5 text-[11px] text-slate-600 flex flex-wrap items-center gap-x-3 gap-y-0.5">
+              <span>ぴったり一致 「神」</span>
+              <span>誤差が非常に小さい 「お見事」</span>
+              <span>誤差が小さい 「惜しい」</span>
+            </div>
+          </div>
+
+          <!-- 予測値入力欄（初期値は完全な空欄 ""、プレースホルダーは "例: 158.5"） -->
+          <div>
+            <label for="predictionInput" class="block text-xs font-bold text-slate-700 mb-1">
+              予測値（cm）
+            </label>
+            <div class="relative flex items-center">
+              <input
+                id="predictionInput"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                value=""
+                placeholder="例: 158.5"
+                aria-label="母平均の予測値（cm）"
+                class="w-full rounded-xl border-2 border-slate-200 focus:border-[#4f46e5] bg-white px-3.5 py-2 pr-11 text-xl sm:text-2xl font-extrabold text-slate-900 tabular-nums outline-none transition"
+              />
+              <span class="absolute right-3.5 text-xs sm:text-sm font-bold text-slate-400 pointer-events-none">
+                cm
+              </span>
+            </div>
+            <p id="inputStatusNote" class="mt-1 text-[11px] text-slate-400">
+              未入力
+            </p>
+          </div>
+
+          <!-- ステップボタン（-1.0 / -0.1 / +0.1 / +1.0） -->
+          <div>
+            <div class="text-xs font-bold text-slate-700 mb-1.5">ステップ調整</div>
+            <div class="grid grid-cols-4 gap-1.5">
+              <button
+                type="button"
+                data-step="-1.0"
+                class="step-btn py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-800 font-bold text-xs sm:text-sm border border-slate-200 transition cursor-pointer tabular-nums"
+              >
+                -1.0
+              </button>
+              <button
+                type="button"
+                data-step="-0.1"
+                class="step-btn py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-800 font-bold text-xs sm:text-sm border border-slate-200 transition cursor-pointer tabular-nums"
+              >
+                -0.1
+              </button>
+              <button
+                type="button"
+                data-step="+0.1"
+                class="step-btn py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-800 font-bold text-xs sm:text-sm border border-slate-200 transition cursor-pointer tabular-nums"
+              >
+                +0.1
+              </button>
+              <button
+                type="button"
+                data-step="+1.0"
+                class="step-btn py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-800 font-bold text-xs sm:text-sm border border-slate-200 transition cursor-pointer tabular-nums"
+              >
+                +1.0
+              </button>
+            </div>
+          </div>
+
+          <!-- スライダー（130.0〜190.0、step="0.1" ※操作時のみ入力欄へ反映） -->
+          <div class="rounded-xl bg-slate-50 border border-slate-200/80 px-3 py-2">
+            <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500 mb-1 tabular-nums">
+              <span>130.0</span>
+              <span id="sliderReadout" class="px-2 py-0.5 rounded-full bg-white text-slate-600 border border-slate-200 font-bold">
+                未操作
+              </span>
+              <span>190.0</span>
+            </div>
+            <input
+              id="predictionSlider"
+              type="range"
+              min="130.0"
+              max="190.0"
+              step="0.1"
+              value="158.5"
+              aria-label="母平均予測スライダー"
+              class="clean-slider"
+            />
+          </div>
+
+          <!-- 回答ボタン -->
+          <button
+            id="submitGuessBtn"
+            type="button"
+            class="w-full py-2.5 px-4 rounded-xl bg-[#4f46e5] hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-2xs transition cursor-pointer"
+          >
+            回答
+          </button>
+
+          <!-- 判定結果メッセージ領域（誤差・母平均の数値は表示しない） -->
+          <div
+            id="guessFeedbackBox"
+            class="hidden rounded-xl border px-3.5 py-2.5 text-center animate-feedback"
+            role="status"
+            aria-live="polite"
+          ></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // 内部母集団パラメータ（画面上には一切表示しない）
+      const POP_MEAN = 161.1;
+      const POP_SD = 7.7;
+      const POP_SIZE = 10000;
+      const EPS = 1e-9;
+
+      // 予測値・スライダーの範囲とステップ初期基準値
+      const GUESS_MIN = 130.0;
+      const GUESS_MAX = 190.0;
+      const STEP_DEFAULT_START = 158.5;
+
+      // ドットプロットの横軸範囲（130.0〜190.0 cm）とビン幅（0.5 cm）
+      const PLOT_X_MIN = 130.0;
+      const PLOT_X_MAX = 190.0;
+      const BIN_WIDTH = 0.5;
+      const BIN_COUNT = Math.round((PLOT_X_MAX - PLOT_X_MIN) / BIN_WIDTH);
+
+      // DOM参照
+      const drawBtn = document.getElementById('drawBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const sampleCountEl = document.getElementById('sampleCountEl');
+      const latestSampleEl = document.getElementById('latestSampleEl');
+      const sampleMeanEl = document.getElementById('sampleMeanEl');
+      const dotPlotSvg = document.getElementById('dotPlotSvg');
+      const sampleRecordList = document.getElementById('sampleRecordList');
+      const recordSummaryBadge = document.getElementById('recordSummaryBadge');
+
+      const predictionInput = document.getElementById('predictionInput');
+      const inputStatusNote = document.getElementById('inputStatusNote');
+      const predictionSlider = document.getElementById('predictionSlider');
+      const sliderReadout = document.getElementById('sliderReadout');
+      const submitGuessBtn = document.getElementById('submitGuessBtn');
+      const guessFeedbackBox = document.getElementById('guessFeedbackBox');
+      const stepButtons = Array.from(document.querySelectorAll('.step-btn'));
+
+      // アプリケーション状態
+      const state = {
+        samples: [],
+        bins: Array.from({ length: BIN_COUNT }, () => []),
+        editingText: null,
+        hasValue: false
+      };
+
+      /**
+       * ボックス＝ミュラー法で標準正規分布 N(0, 1) の乱数を生成する。
+       */
+      function sampleStandardNormal() {
+        let u1 = 0;
+        let u2 = 0;
+        while (u1 === 0) {
+          u1 = Math.random();
+        }
+        u2 = Math.random();
+        return Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+      }
+
+      /**
+       * 母集団分布 N(POP_MEAN, POP_SD^2) から1人分の身長（cm, 小数第1位）を抽出する。
+       */
+      function drawOneHeight() {
+        try {
+          const indexInPop = Math.floor(Math.random() * POP_SIZE);
+          void indexInPop;
+          const z = sampleStandardNormal();
+          const rawHeight = POP_MEAN + POP_SD * z;
+          const clamped = Math.max(120.0, Math.min(205.0, rawHeight));
+          return Math.round(clamped * 10) / 10;
+        } catch (err) {
+          console.error('抽出処理でエラーが発生しました:', err);
+          return POP_MEAN;
+        }
+      }
+
+      /**
+       * 標本平均を小数第1位に丸めて返す。
+       */
+      function computeSampleMean(values) {
+        if (!Array.isArray(values) || values.length === 0) {
+          return null;
+        }
+        const sum = values.reduce((acc, v) => acc + v, 0);
+        return Math.round((sum / values.length) * 10) / 10;
+      }
+
+      /**
+       * 予測値を [GUESS_MIN, GUESS_MAX] に制限し、小数第1位に丸める。
+       */
+      function clampAndRoundTenths(val) {
+        const clamped = Math.max(GUESS_MIN, Math.min(GUESS_MAX, val));
+        return Math.round(clamped * 10) / 10;
+      }
+
+      /**
+       * 予測入力欄・スライダー・ステータス表示を同期する。
+       */
+      function syncPredictionUI(numericValue) {
+        if (!predictionInput || !predictionSlider || !sliderReadout || !inputStatusNote) {
+          return;
+        }
+
+        if (state.editingText !== null) {
+          predictionInput.value = state.editingText;
+          inputStatusNote.textContent = `入力中：${state.editingText}`;
+          const parsed = parseFloat(state.editingText);
+          if (Number.isFinite(parsed)) {
+            const clamped = Math.max(GUESS_MIN, Math.min(GUESS_MAX, parsed));
+            predictionSlider.value = clamped.toFixed(1);
+            sliderReadout.textContent = `${clamped.toFixed(1)} cm`;
+          } else {
+            sliderReadout.textContent = '未操作';
+          }
+          return;
+        }
+
+        if (!state.hasValue || numericValue === null || !Number.isFinite(numericValue)) {
+          predictionInput.value = '';
+          sliderReadout.textContent = '未操作';
+          inputStatusNote.textContent = '未入力';
+          return;
+        }
+
+        const normalized = clampAndRoundTenths(numericValue);
+        predictionInput.value = normalized.toFixed(1);
+        predictionSlider.value = normalized.toFixed(1);
+        sliderReadout.textContent = `${normalized.toFixed(1)} cm`;
+        inputStatusNote.textContent = `${normalized.toFixed(1)} cm`;
+      }
+
+      /**
+       * ステップボタン（-1.0 / -0.1 / +0.1 / +1.0）による増減処理。
+       */
+      function applyStep(delta) {
+        state.editingText = null;
+        const currentParsed = parseFloat(predictionInput ? predictionInput.value : '');
+        const base = state.hasValue && Number.isFinite(currentParsed)
+          ? currentParsed
+          : STEP_DEFAULT_START;
+        state.hasValue = true;
+        syncPredictionUI(base + delta);
+      }
+
+      /**
+       * 予測入力と判定メッセージを初期状態に戻す。
+       */
+      function clearPrediction() {
+        state.editingText = null;
+        state.hasValue = false;
+        syncPredictionUI(null);
+        if (guessFeedbackBox) {
+          guessFeedbackBox.classList.add('hidden');
+          guessFeedbackBox.innerHTML = '';
+        }
+      }
+
+      /**
+       * SVG要素を生成するヘルパー。
+       */
+      function createSvgElement(tag, attrs = {}) {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        Object.entries(attrs).forEach(([k, v]) => {
+          el.setAttribute(k, String(v));
+        });
+        return el;
+      }
+
+      /**
+       * ドットプロット（重ならない積み上げ円 + 標本平均マーカー）を描画する。
+       */
+      function renderDotPlot() {
+        if (!dotPlotSvg) {
+          return;
+        }
+
+        const viewW = 720;
+        const viewH = 265;
+        const padLeft = 44;
+        const padRight = 28;
+        const padTop = 28;
+        const baselineY = 216;
+        const plotW = viewW - padLeft - padRight;
+
+        dotPlotSvg.innerHTML = '';
+
+        // 軸線
+        dotPlotSvg.appendChild(createSvgElement('line', {
+          x1: padLeft,
+          y1: baselineY,
+          x2: viewW - padRight,
+          y2: baselineY,
+          stroke: '#64748b',
+          'stroke-width': 2
+        }));
+
+        // 横軸目盛り（130〜190 cm を 5 cm 間隔）
+        for (let val = PLOT_X_MIN; val <= PLOT_X_MAX + EPS; val += 5) {
+          const ratio = (val - PLOT_X_MIN) / (PLOT_X_MAX - PLOT_X_MIN);
+          const x = padLeft + ratio * plotW;
+          const isMajor = val % 10 === 0;
+
+          dotPlotSvg.appendChild(createSvgElement('line', {
+            x1: x,
+            y1: baselineY,
+            x2: x,
+            y2: baselineY + (isMajor ? 6 : 4),
+            stroke: '#64748b',
+            'stroke-width': isMajor ? 1.8 : 1.2
+          }));
+
+          if (isMajor) {
+            const label = createSvgElement('text', {
+              x: x,
+              y: baselineY + 20,
+              'text-anchor': 'middle',
+              'font-size': 12,
+              'font-weight': 600,
+              fill: '#475569'
+            });
+            label.textContent = String(val);
+            dotPlotSvg.appendChild(label);
+          }
+        }
+
+        // 単位ラベル（cm）
+        const unitLabel = createSvgElement('text', {
+          x: viewW - padRight,
+          y: baselineY + 36,
+          'text-anchor': 'end',
+          'font-size': 12,
+          'font-weight': 700,
+          fill: '#475569'
+        });
+        unitLabel.textContent = '身長 (cm)';
+        dotPlotSvg.appendChild(unitLabel);
+
+        // 重ならない積み上げドットの描画
+        const binPixelWidth = plotW / BIN_COUNT;
+        const radius = Math.max(3.4, Math.min(5.2, binPixelWidth * 0.44));
+        const diameter = radius * 2 + 0.6;
+        const maxStackRows = Math.max(4, Math.floor((baselineY - padTop - radius) / diameter));
+
+        state.bins.forEach((binItems, binIdx) => {
+          if (!binItems || binItems.length === 0) {
+            return;
+          }
+          const centerX = padLeft + (binIdx + 0.5) * binPixelWidth;
+          const visibleCount = Math.min(binItems.length, maxStackRows);
+
+          for (let row = 0; row < visibleCount; row += 1) {
+            const cy = baselineY - radius - 1.5 - row * diameter;
+            const isLatest = binItems[row] === state.samples[state.samples.length - 1] && row === binItems.length - 1;
+            dotPlotSvg.appendChild(createSvgElement('circle', {
+              cx: centerX,
+              cy: cy,
+              r: radius,
+              fill: isLatest ? '#3730a3' : '#4f46e5',
+              stroke: '#ffffff',
+              'stroke-width': 1
+            }));
+          }
+
+          if (binItems.length > maxStackRows) {
+            const overflowText = createSvgElement('text', {
+              x: centerX,
+              y: baselineY - radius - 1.5 - maxStackRows * diameter - 2,
+              'text-anchor': 'middle',
+              'font-size': 10,
+              'font-weight': 700,
+              fill: '#4f46e5'
+            });
+            overflowText.textContent = `+${binItems.length - maxStackRows}`;
+            dotPlotSvg.appendChild(overflowText);
+          }
+        });
+
+        // 標本平均 x-bar の縦線とラベル
+        const meanVal = computeSampleMean(state.samples);
+        if (meanVal !== null) {
+          const clampedMean = Math.max(PLOT_X_MIN, Math.min(PLOT_X_MAX, meanVal));
+          const meanRatio = (clampedMean - PLOT_X_MIN) / (PLOT_X_MAX - PLOT_X_MIN);
+          const meanX = padLeft + meanRatio * plotW;
+
+          dotPlotSvg.appendChild(createSvgElement('line', {
+            x1: meanX,
+            y1: 15,
+            x2: meanX,
+            y2: baselineY,
+            stroke: '#e11d48',
+            'stroke-width': 2.2,
+            'stroke-dasharray': '5,4'
+          }));
+
+          const meanBadge = createSvgElement('text', {
+            x: meanX,
+            y: 11,
+            'text-anchor': 'middle',
+            'font-size': 12,
+            'font-weight': 800,
+            fill: '#be123c'
+          });
+          meanBadge.textContent = `x̄ = ${meanVal.toFixed(1)}`;
+          dotPlotSvg.appendChild(meanBadge);
+        } else {
+          const emptyHint = createSvgElement('text', {
+            x: padLeft + plotW / 2,
+            y: baselineY - 62,
+            'text-anchor': 'middle',
+            'font-size': 14,
+            'font-weight': 600,
+            fill: '#94a3b8'
+          });
+          emptyHint.textContent = '「抽出」ボタンを押すと点がプロットされます';
+          dotPlotSvg.appendChild(emptyHint);
+        }
+      }
+
+      /**
+       * 標本記録枠（左上から順に記録、「第1回」等の表記なし）を描画する。
+       */
+      function renderSampleRecords() {
+        if (!sampleRecordList || !recordSummaryBadge) {
+          return;
+        }
+
+        recordSummaryBadge.textContent = `${state.samples.length} 件`;
+        sampleRecordList.innerHTML = '';
+
+        if (state.samples.length === 0) {
+          const hint = document.createElement('span');
+          hint.className = 'text-xs sm:text-sm text-slate-400';
+          hint.textContent = '「抽出」ボタンを押すと、左上から順に記録されます。';
+          sampleRecordList.appendChild(hint);
+          return;
+        }
+
+        const fragment = document.createDocumentFragment();
+        state.samples.forEach((val, idx) => {
+          const chip = document.createElement('span');
+          const isLatest = idx === state.samples.length - 1;
+          chip.className = isLatest
+            ? 'inline-flex items-center px-2 py-0.5 rounded-lg bg-[#4f46e5] text-white font-bold text-xs sm:text-sm tabular-nums shadow-2xs'
+            : 'inline-flex items-center px-2 py-0.5 rounded-lg bg-white text-slate-800 font-semibold text-xs sm:text-sm border border-slate-200 tabular-nums';
+          chip.textContent = val.toFixed(1);
+          fragment.appendChild(chip);
+        });
+
+        sampleRecordList.appendChild(fragment);
+        sampleRecordList.scrollTop = sampleRecordList.scrollHeight;
+      }
+
+      /**
+       * 標本数・標本値・標本平均・記録・ドットプロットを更新する。
+       */
+      function renderSamplingView() {
+        const count = state.samples.length;
+        const latest = count > 0 ? state.samples[count - 1] : null;
+        const mean = computeSampleMean(state.samples);
+
+        if (sampleCountEl) {
+          sampleCountEl.textContent = String(count);
+        }
+        if (latestSampleEl) {
+          latestSampleEl.textContent = latest !== null ? latest.toFixed(1) : '—';
+        }
+        if (sampleMeanEl) {
+          sampleMeanEl.textContent = mean !== null ? mean.toFixed(1) : '—';
+        }
+
+        renderSampleRecords();
+        renderDotPlot();
+      }
+
+      /**
+       * 1人分を抽出し、記録とドットプロットを更新する。
+       */
+      function handleDraw() {
+        const value = drawOneHeight();
+        state.samples.push(value);
+
+        const clampedForBin = Math.max(PLOT_X_MIN, Math.min(PLOT_X_MAX - 0.001, value));
+        const binIndex = Math.min(
+          BIN_COUNT - 1,
+          Math.max(0, Math.floor((clampedForBin - PLOT_X_MIN) / BIN_WIDTH))
+        );
+        state.bins[binIndex].push(value);
+
+        renderSamplingView();
+      }
+
+      /**
+       * 予測値と母平均の差を小数第1位単位で評価し、判定メッセージのみを表示する。
+       */
+      function handleSubmitPrediction() {
+        if (!predictionInput || !guessFeedbackBox) {
+          return;
+        }
+
+        const raw = predictionInput.value.trim();
+        const parsed = Number(raw);
+
+        if (raw === '' || !Number.isFinite(parsed)) {
+          guessFeedbackBox.className = 'rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-center text-amber-900 animate-feedback';
+          guessFeedbackBox.innerHTML = '<p class="font-bold text-sm">数値を入力してください</p>';
+          guessFeedbackBox.classList.remove('hidden');
+          return;
+        }
+
+        const roundedGuess = clampAndRoundTenths(parsed);
+        state.editingText = null;
+        state.hasValue = true;
+        syncPredictionUI(roundedGuess);
+
+        // 浮動小数点誤差を防ぐため 0.1 cm 単位（整数デシセンチメートル）で差を計算
+        const guessTenths = Math.round(roundedGuess * 10);
+        const popMeanTenths = Math.round(POP_MEAN * 10);
+        const diffTenths = Math.abs(guessTenths - popMeanTenths);
+
+        let message = '';
+        let boxClass = '';
+
+        if (diffTenths === 0) {
+          message = '神！！！';
+          boxClass = 'rounded-xl border-2 border-[#4f46e5] bg-indigo-50 px-3.5 py-2 text-center text-indigo-950 animate-feedback';
+        } else if (diffTenths <= 1) {
+          message = 'お見事！';
+          boxClass = 'rounded-xl border border-emerald-300 bg-emerald-50 px-3.5 py-2 text-center text-emerald-900 animate-feedback';
+        } else if (diffTenths <= 3) {
+          message = 'かなり惜しい！';
+          boxClass = 'rounded-xl border border-sky-300 bg-sky-50 px-3.5 py-2 text-center text-sky-900 animate-feedback';
+        } else if (diffTenths <= 5) {
+          message = '惜しい。';
+          boxClass = 'rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-center text-amber-900 animate-feedback';
+        } else {
+          message = '違うよ～';
+          boxClass = 'rounded-xl border border-slate-300 bg-slate-100 px-3.5 py-2 text-center text-slate-800 animate-feedback';
+        }
+
+        guessFeedbackBox.className = boxClass;
+        guessFeedbackBox.innerHTML = `<p class="font-extrabold text-lg sm:text-xl tracking-wide">${message}</p>`;
+        guessFeedbackBox.classList.remove('hidden');
+      }
+
+      /**
+       * 標本・ドットプロット・予測入力・判定結果をすべて初期化する。
+       */
+      function handleResetAll() {
+        state.samples = [];
+        state.bins = Array.from({ length: BIN_COUNT }, () => []);
+        clearPrediction();
+        renderSamplingView();
+      }
+
+      // イベント登録
+      if (drawBtn) {
+        drawBtn.addEventListener('click', handleDraw);
+      }
+
+      if (resetBtn) {
+        resetBtn.addEventListener('click', handleResetAll);
+      }
+
+      stepButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const stepVal = parseFloat(btn.getAttribute('data-step') || '0');
+          if (Number.isFinite(stepVal)) {
+            applyStep(stepVal);
+          }
+        });
+      });
+
+      if (predictionSlider) {
+        predictionSlider.addEventListener('input', () => {
+          state.editingText = null;
+          state.hasValue = true;
+          const val = parseFloat(predictionSlider.value);
+          if (Number.isFinite(val)) {
+            syncPredictionUI(val);
+          }
+        });
+      }
+
+      if (predictionInput) {
+        predictionInput.addEventListener('input', () => {
+          const raw = predictionInput.value;
+          if (raw.trim() === '') {
+            state.editingText = null;
+            state.hasValue = false;
+            syncPredictionUI(null);
+            return;
+          }
+          state.hasValue = true;
+          state.editingText = raw;
+          syncPredictionUI(null);
+        });
+
+        predictionInput.addEventListener('blur', () => {
+          const trimmed = predictionInput.value.trim();
+          state.editingText = null;
+          if (trimmed === '') {
+            state.hasValue = false;
+            syncPredictionUI(null);
+            return;
+          }
+          const parsed = Number(trimmed);
+          if (Number.isFinite(parsed)) {
+            state.hasValue = true;
+            syncPredictionUI(parsed);
+          } else {
+            state.hasValue = false;
+            syncPredictionUI(null);
+          }
+        });
+      }
+
+      if (submitGuessBtn) {
+        submitGuessBtn.addEventListener('click', handleSubmitPrediction);
+      }
+
+      // 初期状態描画
+      syncPredictionUI(null);
+      renderSamplingView();
+    })();
+  </script>
+</body>
+</html>
