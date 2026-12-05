@@ -118,34 +118,41 @@
       <section class="lg:col-span-7 space-y-3.5">
         <!-- 抽出ボタン＆標本値・標本平均カード -->
         <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-2xs">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
-            <div>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-slate-100">
+            <div class="shrink-0">
               <h2 class="text-sm sm:text-base font-bold text-slate-900">データの抽出</h2>
               <p id="drawStatusText" class="text-xs text-slate-500">
                 ボタンを押してデータを抽出します
               </p>
             </div>
-            <div class="flex items-center gap-2 w-full sm:w-auto">
+            <div class="flex flex-nowrap items-center gap-1.5 w-full sm:w-auto overflow-x-auto">
               <button
                 id="drawBtn"
                 type="button"
-                class="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl bg-[#4f46e5] hover:bg-indigo-700 active:scale-[0.99] disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed disabled:active:scale-100 text-white font-bold text-sm sm:text-base shadow-2xs transition cursor-pointer"
+                class="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl bg-[#4f46e5] hover:bg-indigo-700 active:scale-[0.99] disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed disabled:active:scale-100 text-white font-bold text-xs sm:text-sm shadow-2xs transition cursor-pointer whitespace-nowrap shrink-0"
               >
                 抽出
               </button>
               <button
                 id="draw10Btn"
                 type="button"
-                class="flex-1 sm:flex-initial px-3.5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 active:scale-[0.99] disabled:bg-slate-100 disabled:text-slate-400 disabled:border-slate-200 disabled:cursor-not-allowed disabled:active:scale-100 text-indigo-700 font-bold text-sm sm:text-base border border-indigo-200 transition cursor-pointer tabular-nums"
+                class="flex-1 sm:flex-initial px-2.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 active:scale-[0.99] disabled:bg-slate-100 disabled:text-slate-400 disabled:border-slate-200 disabled:cursor-not-allowed disabled:active:scale-100 text-indigo-700 font-bold text-xs sm:text-sm border border-indigo-200 transition cursor-pointer tabular-nums whitespace-nowrap shrink-0"
               >
                 10人抽出
               </button>
               <button
                 id="draw100Btn"
                 type="button"
-                class="flex-1 sm:flex-initial px-3.5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 active:scale-[0.99] disabled:bg-slate-100 disabled:text-slate-400 disabled:border-slate-200 disabled:cursor-not-allowed disabled:active:scale-100 text-indigo-700 font-bold text-sm sm:text-base border border-indigo-200 transition cursor-pointer tabular-nums"
+                class="flex-1 sm:flex-initial px-2.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 active:scale-[0.99] disabled:bg-slate-100 disabled:text-slate-400 disabled:border-slate-200 disabled:cursor-not-allowed disabled:active:scale-100 text-indigo-700 font-bold text-xs sm:text-sm border border-indigo-200 transition cursor-pointer tabular-nums whitespace-nowrap shrink-0"
               >
                 100人抽出
+              </button>
+              <button
+                id="draw100FastBtn"
+                type="button"
+                class="flex-1 sm:flex-initial px-2.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 active:scale-[0.99] disabled:bg-slate-100 disabled:text-slate-400 disabled:border-slate-200 disabled:cursor-not-allowed disabled:active:scale-100 text-indigo-700 font-bold text-xs sm:text-sm border border-indigo-200 transition cursor-pointer tabular-nums whitespace-nowrap shrink-0"
+              >
+                100人抽出（倍速）
               </button>
             </div>
           </div>
@@ -361,6 +368,7 @@
       const POP_SIZE = 10000;
       const EPS = 1e-9;
       const BATCH_STEP_MS = 200;
+      const FAST_BATCH_STEP_MS = 75;
 
       // 予測値・スライダーの範囲とステップ初期基準値
       const GUESS_MIN = 130.0;
@@ -377,6 +385,7 @@
       const drawBtn = document.getElementById('drawBtn');
       const draw10Btn = document.getElementById('draw10Btn');
       const draw100Btn = document.getElementById('draw100Btn');
+      const draw100FastBtn = document.getElementById('draw100FastBtn');
       const drawStatusText = document.getElementById('drawStatusText');
       const resetBtn = document.getElementById('resetBtn');
       const sampleCountEl = document.getElementById('sampleCountEl');
@@ -425,9 +434,10 @@
         if (drawBtn) drawBtn.disabled = locked;
         if (draw10Btn) draw10Btn.disabled = locked;
         if (draw100Btn) draw100Btn.disabled = locked;
+        if (draw100FastBtn) draw100FastBtn.disabled = locked;
         if (predictionInput) predictionInput.disabled = locked;
         if (predictionSlider) predictionSlider.disabled = locked;
-        if (submitGuessBtn) submitGuessBtn.disabled = locked;
+        if (submitGuessBtn) submitGuessBtn.disabled = locked || state.samples.length === 0;
         stepButtons.forEach((btn) => {
           btn.disabled = locked;
         });
@@ -787,6 +797,7 @@
 
         renderSampleRecords();
         renderDotPlot();
+        applyLockState();
       }
 
       /**
@@ -803,7 +814,7 @@
       /**
        * 指定人数分を1つずつ連続で抽出し、順番に表示を更新する。
        */
-      function handleDrawSequentially(totalCount) {
+      function handleDrawSequentially(totalCount, stepMs = BATCH_STEP_MS) {
         if (state.hasSubmitted || state.batchTargetCount > 0 || totalCount <= 0) {
           return;
         }
@@ -832,7 +843,7 @@
 
         stepOnce();
         if (remaining > 0) {
-          state.batchTimerId = window.setInterval(stepOnce, BATCH_STEP_MS);
+          state.batchTimerId = window.setInterval(stepOnce, stepMs);
         }
       }
 
@@ -841,7 +852,7 @@
        * 回答後は1回限りの制限として抽出・予測操作をロックする（リセットで解除）。
        */
       function handleSubmitPrediction() {
-        if (state.hasSubmitted || state.batchTargetCount > 0 || !predictionInput || !guessFeedbackBox) {
+        if (state.hasSubmitted || state.batchTargetCount > 0 || state.samples.length === 0 || !predictionInput || !guessFeedbackBox) {
           return;
         }
 
@@ -912,11 +923,15 @@
       }
 
       if (draw10Btn) {
-        draw10Btn.addEventListener('click', () => handleDrawSequentially(10));
+        draw10Btn.addEventListener('click', () => handleDrawSequentially(10, BATCH_STEP_MS));
       }
 
       if (draw100Btn) {
-        draw100Btn.addEventListener('click', () => handleDrawSequentially(100));
+        draw100Btn.addEventListener('click', () => handleDrawSequentially(100, BATCH_STEP_MS));
+      }
+
+      if (draw100FastBtn) {
+        draw100FastBtn.addEventListener('click', () => handleDrawSequentially(100, FAST_BATCH_STEP_MS));
       }
 
       if (resetBtn) {
