@@ -45,7 +45,7 @@
       transition: transform 0.12s ease, background-color 0.12s ease;
     }
 
-    input[type="range"].clean-slider::-webkit-slider-thumb:hover {
+    input[type="range"].clean-slider::-webkit-slider-thumb:hover:not(:disabled) {
       transform: scale(1.06);
       background: #4338ca;
     }
@@ -58,6 +58,11 @@
       border: 3px solid #ffffff;
       box-shadow: 0 1px 4px rgba(15, 23, 42, 0.22);
       cursor: pointer;
+    }
+
+    input[type="range"].clean-slider:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
 
     .sample-record-box {
@@ -116,17 +121,33 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
             <div>
               <h2 class="text-sm sm:text-base font-bold text-slate-900">データの抽出</h2>
-              <p class="text-xs text-slate-500">
-                ボタンを押して1人分のデータを抽出します
+              <p id="drawStatusText" class="text-xs text-slate-500">
+                ボタンを押してデータを抽出します
               </p>
             </div>
-            <button
-              id="drawBtn"
-              type="button"
-              class="w-full sm:w-auto px-7 py-2.5 rounded-xl bg-[#4f46e5] hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-2xs transition cursor-pointer"
-            >
-              抽出
-            </button>
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+              <button
+                id="drawBtn"
+                type="button"
+                class="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl bg-[#4f46e5] hover:bg-indigo-700 active:scale-[0.99] disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed disabled:active:scale-100 text-white font-bold text-sm sm:text-base shadow-2xs transition cursor-pointer"
+              >
+                抽出
+              </button>
+              <button
+                id="draw10Btn"
+                type="button"
+                class="flex-1 sm:flex-initial px-3.5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 active:scale-[0.99] disabled:bg-slate-100 disabled:text-slate-400 disabled:border-slate-200 disabled:cursor-not-allowed disabled:active:scale-100 text-indigo-700 font-bold text-sm sm:text-base border border-indigo-200 transition cursor-pointer tabular-nums"
+              >
+                10人抽出
+              </button>
+              <button
+                id="draw100Btn"
+                type="button"
+                class="flex-1 sm:flex-initial px-3.5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 active:scale-[0.99] disabled:bg-slate-100 disabled:text-slate-400 disabled:border-slate-200 disabled:cursor-not-allowed disabled:active:scale-100 text-indigo-700 font-bold text-sm sm:text-base border border-indigo-200 transition cursor-pointer tabular-nums"
+              >
+                100人抽出
+              </button>
+            </div>
           </div>
 
           <div class="grid grid-cols-3 gap-2.5 sm:gap-3 pt-3">
@@ -216,13 +237,15 @@
             <div class="flex items-baseline justify-between gap-2">
               <h2 class="text-sm sm:text-base font-bold text-slate-900">母平均の予測</h2>
               <span class="text-[11px] text-slate-500">
-                小数第1位まで入力
+                小数第1位まで入力（1回限り）
               </span>
             </div>
-            <div class="mt-1.5 rounded-xl bg-slate-50 border border-slate-200/80 px-3 py-1.5 text-[11px] text-slate-600 flex flex-wrap items-center gap-x-3 gap-y-0.5">
-              <span>ぴったり一致 「神」</span>
-              <span>誤差が非常に小さい 「お見事」</span>
-              <span>誤差が小さい 「惜しい」</span>
+            <div class="mt-1.5 rounded-xl bg-slate-50 border border-slate-200/80 px-3 py-1.5 text-[11px] text-slate-600 flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+              <span>ピッタリ「超絶神！！！」</span>
+              <span>±0.1cm「神」</span>
+              <span>±0.5cm「お見事」</span>
+              <span>±1.0cm「かなり惜しい」</span>
+              <span>±2.0cm「惜しい」</span>
             </div>
           </div>
 
@@ -240,7 +263,7 @@
                 value=""
                 placeholder="例: 158.5"
                 aria-label="母平均の予測値（cm）"
-                class="w-full rounded-xl border-2 border-slate-200 focus:border-[#4f46e5] bg-white px-3.5 py-2 pr-11 text-xl sm:text-2xl font-extrabold text-slate-900 tabular-nums outline-none transition"
+                class="w-full rounded-xl border-2 border-slate-200 focus:border-[#4f46e5] disabled:bg-slate-100 disabled:text-slate-500 bg-white px-3.5 py-2 pr-11 text-xl sm:text-2xl font-extrabold text-slate-900 tabular-nums outline-none transition"
               />
               <span class="absolute right-3.5 text-xs sm:text-sm font-bold text-slate-400 pointer-events-none">
                 cm
@@ -258,28 +281,28 @@
               <button
                 type="button"
                 data-step="-1.0"
-                class="step-btn py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-800 font-bold text-xs sm:text-sm border border-slate-200 transition cursor-pointer tabular-nums"
+                class="step-btn py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 disabled:opacity-50 disabled:pointer-events-none text-slate-800 font-bold text-xs sm:text-sm border border-slate-200 transition cursor-pointer tabular-nums"
               >
                 -1.0
               </button>
               <button
                 type="button"
                 data-step="-0.1"
-                class="step-btn py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-800 font-bold text-xs sm:text-sm border border-slate-200 transition cursor-pointer tabular-nums"
+                class="step-btn py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 disabled:opacity-50 disabled:pointer-events-none text-slate-800 font-bold text-xs sm:text-sm border border-slate-200 transition cursor-pointer tabular-nums"
               >
                 -0.1
               </button>
               <button
                 type="button"
                 data-step="+0.1"
-                class="step-btn py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-800 font-bold text-xs sm:text-sm border border-slate-200 transition cursor-pointer tabular-nums"
+                class="step-btn py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 disabled:opacity-50 disabled:pointer-events-none text-slate-800 font-bold text-xs sm:text-sm border border-slate-200 transition cursor-pointer tabular-nums"
               >
                 +0.1
               </button>
               <button
                 type="button"
                 data-step="+1.0"
-                class="step-btn py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-800 font-bold text-xs sm:text-sm border border-slate-200 transition cursor-pointer tabular-nums"
+                class="step-btn py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 disabled:opacity-50 disabled:pointer-events-none text-slate-800 font-bold text-xs sm:text-sm border border-slate-200 transition cursor-pointer tabular-nums"
               >
                 +1.0
               </button>
@@ -311,7 +334,7 @@
           <button
             id="submitGuessBtn"
             type="button"
-            class="w-full py-2.5 px-4 rounded-xl bg-[#4f46e5] hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-2xs transition cursor-pointer"
+            class="w-full py-2.5 px-4 rounded-xl bg-[#4f46e5] hover:bg-indigo-700 active:scale-[0.99] disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed disabled:active:scale-100 text-white font-bold text-sm sm:text-base shadow-2xs transition cursor-pointer"
           >
             回答
           </button>
@@ -337,6 +360,7 @@
       const POP_SD = 7.7;
       const POP_SIZE = 10000;
       const EPS = 1e-9;
+      const BATCH_STEP_MS = 200;
 
       // 予測値・スライダーの範囲とステップ初期基準値
       const GUESS_MIN = 130.0;
@@ -351,6 +375,9 @@
 
       // DOM参照
       const drawBtn = document.getElementById('drawBtn');
+      const draw10Btn = document.getElementById('draw10Btn');
+      const draw100Btn = document.getElementById('draw100Btn');
+      const drawStatusText = document.getElementById('drawStatusText');
       const resetBtn = document.getElementById('resetBtn');
       const sampleCountEl = document.getElementById('sampleCountEl');
       const latestSampleEl = document.getElementById('latestSampleEl');
@@ -372,8 +399,47 @@
         samples: [],
         bins: Array.from({ length: BIN_COUNT }, () => []),
         editingText: null,
-        hasValue: false
+        hasValue: false,
+        hasSubmitted: false,
+        batchTargetCount: 0,
+        batchTimerId: null
       };
+
+      /**
+       * 進行中の連続抽出タイマーを停止する。
+       */
+      function clearBatchTimer() {
+        if (state.batchTimerId !== null) {
+          window.clearInterval(state.batchTimerId);
+          state.batchTimerId = null;
+        }
+        state.batchTargetCount = 0;
+      }
+
+      /**
+       * 回答済みロック状態および連続抽出中の操作ロックをコントロール要素に反映する。
+       */
+      function applyLockState() {
+        const isDrawingBatch = state.batchTargetCount > 0;
+        const locked = state.hasSubmitted || isDrawingBatch;
+        if (drawBtn) drawBtn.disabled = locked;
+        if (draw10Btn) draw10Btn.disabled = locked;
+        if (draw100Btn) draw100Btn.disabled = locked;
+        if (predictionInput) predictionInput.disabled = locked;
+        if (predictionSlider) predictionSlider.disabled = locked;
+        if (submitGuessBtn) submitGuessBtn.disabled = locked;
+        stepButtons.forEach((btn) => {
+          btn.disabled = locked;
+        });
+
+        if (drawStatusText) {
+          if (isDrawingBatch) {
+            drawStatusText.textContent = `${state.batchTargetCount}人分を順番に抽出中...`;
+          } else {
+            drawStatusText.textContent = 'ボタンを押してデータを抽出します';
+          }
+        }
+      }
 
       /**
        * ボックス＝ミュラー法で標準正規分布 N(0, 1) の乱数を生成する。
@@ -403,6 +469,19 @@
           console.error('抽出処理でエラーが発生しました:', err);
           return POP_MEAN;
         }
+      }
+
+      /**
+       * 1人分のデータを状態とドットプロット用ビンに追加する。
+       */
+      function appendOneSample(value) {
+        state.samples.push(value);
+        const clampedForBin = Math.max(PLOT_X_MIN, Math.min(PLOT_X_MAX - 0.001, value));
+        const binIndex = Math.min(
+          BIN_COUNT - 1,
+          Math.max(0, Math.floor((clampedForBin - PLOT_X_MIN) / BIN_WIDTH))
+        );
+        state.bins[binIndex].push(value);
       }
 
       /**
@@ -449,7 +528,7 @@
         if (!state.hasValue || numericValue === null || !Number.isFinite(numericValue)) {
           predictionInput.value = '';
           sliderReadout.textContent = '未操作';
-          inputStatusNote.textContent = '未入力';
+          inputStatusNote.textContent = state.hasSubmitted ? '回答済み' : '未入力';
           return;
         }
 
@@ -457,13 +536,18 @@
         predictionInput.value = normalized.toFixed(1);
         predictionSlider.value = normalized.toFixed(1);
         sliderReadout.textContent = `${normalized.toFixed(1)} cm`;
-        inputStatusNote.textContent = `${normalized.toFixed(1)} cm`;
+        inputStatusNote.textContent = state.hasSubmitted
+          ? `${normalized.toFixed(1)} cm（回答済み）`
+          : `${normalized.toFixed(1)} cm`;
       }
 
       /**
        * ステップボタン（-1.0 / -0.1 / +0.1 / +1.0）による増減処理。
        */
       function applyStep(delta) {
+        if (state.hasSubmitted || state.batchTargetCount > 0) {
+          return;
+        }
         state.editingText = null;
         const currentParsed = parseFloat(predictionInput ? predictionInput.value : '');
         const base = state.hasValue && Number.isFinite(currentParsed)
@@ -479,6 +563,8 @@
       function clearPrediction() {
         state.editingText = null;
         state.hasValue = false;
+        state.hasSubmitted = false;
+        applyLockState();
         syncPredictionUI(null);
         if (guessFeedbackBox) {
           guessFeedbackBox.classList.add('hidden');
@@ -704,27 +790,58 @@
       }
 
       /**
-       * 1人分を抽出し、記録とドットプロットを更新する。
+       * 1人分を即座に抽出して表示を更新する。
        */
-      function handleDraw() {
-        const value = drawOneHeight();
-        state.samples.push(value);
-
-        const clampedForBin = Math.max(PLOT_X_MIN, Math.min(PLOT_X_MAX - 0.001, value));
-        const binIndex = Math.min(
-          BIN_COUNT - 1,
-          Math.max(0, Math.floor((clampedForBin - PLOT_X_MIN) / BIN_WIDTH))
-        );
-        state.bins[binIndex].push(value);
-
+      function handleDrawSingle() {
+        if (state.hasSubmitted || state.batchTargetCount > 0) {
+          return;
+        }
+        appendOneSample(drawOneHeight());
         renderSamplingView();
       }
 
       /**
+       * 指定人数分を1つずつ連続で抽出し、順番に表示を更新する。
+       */
+      function handleDrawSequentially(totalCount) {
+        if (state.hasSubmitted || state.batchTargetCount > 0 || totalCount <= 0) {
+          return;
+        }
+
+        clearBatchTimer();
+        state.batchTargetCount = totalCount;
+        applyLockState();
+
+        let remaining = totalCount;
+
+        const stepOnce = () => {
+          if (remaining <= 0) {
+            clearBatchTimer();
+            applyLockState();
+            return;
+          }
+          appendOneSample(drawOneHeight());
+          renderSamplingView();
+          remaining -= 1;
+
+          if (remaining <= 0) {
+            clearBatchTimer();
+            applyLockState();
+          }
+        };
+
+        stepOnce();
+        if (remaining > 0) {
+          state.batchTimerId = window.setInterval(stepOnce, BATCH_STEP_MS);
+        }
+      }
+
+      /**
        * 予測値と母平均の差を小数第1位単位で評価し、判定メッセージのみを表示する。
+       * 回答後は1回限りの制限として抽出・予測操作をロックする（リセットで解除）。
        */
       function handleSubmitPrediction() {
-        if (!predictionInput || !guessFeedbackBox) {
+        if (state.hasSubmitted || state.batchTargetCount > 0 || !predictionInput || !guessFeedbackBox) {
           return;
         }
 
@@ -741,6 +858,8 @@
         const roundedGuess = clampAndRoundTenths(parsed);
         state.editingText = null;
         state.hasValue = true;
+        state.hasSubmitted = true;
+        applyLockState();
         syncPredictionUI(roundedGuess);
 
         // 浮動小数点誤差を防ぐため 0.1 cm 単位（整数デシセンチメートル）で差を計算
@@ -752,16 +871,19 @@
         let boxClass = '';
 
         if (diffTenths === 0) {
-          message = '神！！！';
-          boxClass = 'rounded-xl border-2 border-[#4f46e5] bg-indigo-50 px-3.5 py-2 text-center text-indigo-950 animate-feedback';
+          message = '超絶神！！！';
+          boxClass = 'rounded-xl border-2 border-fuchsia-500 bg-fuchsia-50 px-3.5 py-2 text-center text-fuchsia-950 animate-feedback';
         } else if (diffTenths <= 1) {
-          message = 'お見事！';
-          boxClass = 'rounded-xl border border-emerald-300 bg-emerald-50 px-3.5 py-2 text-center text-emerald-900 animate-feedback';
-        } else if (diffTenths <= 3) {
-          message = 'かなり惜しい！';
-          boxClass = 'rounded-xl border border-sky-300 bg-sky-50 px-3.5 py-2 text-center text-sky-900 animate-feedback';
+          message = '神';
+          boxClass = 'rounded-xl border-2 border-[#4f46e5] bg-indigo-50 px-3.5 py-2 text-center text-indigo-950 animate-feedback';
         } else if (diffTenths <= 5) {
-          message = '惜しい。';
+          message = 'お見事';
+          boxClass = 'rounded-xl border border-emerald-300 bg-emerald-50 px-3.5 py-2 text-center text-emerald-900 animate-feedback';
+        } else if (diffTenths <= 10) {
+          message = 'かなり惜しい';
+          boxClass = 'rounded-xl border border-sky-300 bg-sky-50 px-3.5 py-2 text-center text-sky-900 animate-feedback';
+        } else if (diffTenths <= 20) {
+          message = '惜しい';
           boxClass = 'rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-center text-amber-900 animate-feedback';
         } else {
           message = '違うよ～';
@@ -774,9 +896,10 @@
       }
 
       /**
-       * 標本・ドットプロット・予測入力・判定結果をすべて初期化する。
+       * 標本・ドットプロット・予測入力・判定結果・ロック状態をすべて初期化する。
        */
       function handleResetAll() {
+        clearBatchTimer();
         state.samples = [];
         state.bins = Array.from({ length: BIN_COUNT }, () => []);
         clearPrediction();
@@ -785,7 +908,15 @@
 
       // イベント登録
       if (drawBtn) {
-        drawBtn.addEventListener('click', handleDraw);
+        drawBtn.addEventListener('click', handleDrawSingle);
+      }
+
+      if (draw10Btn) {
+        draw10Btn.addEventListener('click', () => handleDrawSequentially(10));
+      }
+
+      if (draw100Btn) {
+        draw100Btn.addEventListener('click', () => handleDrawSequentially(100));
       }
 
       if (resetBtn) {
@@ -803,6 +934,9 @@
 
       if (predictionSlider) {
         predictionSlider.addEventListener('input', () => {
+          if (state.hasSubmitted || state.batchTargetCount > 0) {
+            return;
+          }
           state.editingText = null;
           state.hasValue = true;
           const val = parseFloat(predictionSlider.value);
@@ -814,6 +948,9 @@
 
       if (predictionInput) {
         predictionInput.addEventListener('input', () => {
+          if (state.hasSubmitted || state.batchTargetCount > 0) {
+            return;
+          }
           const raw = predictionInput.value;
           if (raw.trim() === '') {
             state.editingText = null;
@@ -827,6 +964,9 @@
         });
 
         predictionInput.addEventListener('blur', () => {
+          if (state.hasSubmitted || state.batchTargetCount > 0) {
+            return;
+          }
           const trimmed = predictionInput.value.trim();
           state.editingText = null;
           if (trimmed === '') {
@@ -850,6 +990,7 @@
       }
 
       // 初期状態描画
+      applyLockState();
       syncPredictionUI(null);
       renderSamplingView();
     })();
